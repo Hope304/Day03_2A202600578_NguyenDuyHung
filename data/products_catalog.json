@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "description": "Mock catalog PriceCheck — chỉnh sửa thủ công hoặc tự cập nhật sau Final Answer của agent",
-  "updated_at": "2026-06-01T09:02:14.489949+00:00",
+  "updated_at": "2026-06-01T10:20:54.668754+00:00",
   "products": [
     {
       "id": "iphone-13-128gb",
@@ -57,16 +57,38 @@
           "listings_avg_vnd": null,
           "user_query": "Iphone 17 pro max, màu vàng cam, like new, pin 98%, có giá bao nhiêu?",
           "final_answer_excerpt": "Giá của iPhone 17 Pro Max màu vàng cam, like new, với pin 98% dao động từ khoảng 30.99 triệu đến 35.79 triệu đồng. Giá này dựa trên các mức giá tham khảo từ các cửa hàng uy tín và chợ cá nhân ở Việt Nam."
+        },
+        {
+          "recorded_at": "2026-06-01T10:19:46.648105+00:00",
+          "source": "agent_final_answer",
+          "tier": "good",
+          "estimated_min_vnd": null,
+          "estimated_max_vnd": null,
+          "suggested_vnd": 8700000,
+          "listings_avg_vnd": 9750000,
+          "user_query": "iPhone 13 128GB, pin 88%, màn ok, vỏ đẹp, đủ hộp sạc — giá bán lại?",
+          "final_answer_excerpt": "Đối với iPhone 13 128 GB, pin 88%, màn hình ok, vỏ đẹp, đầy đủ hộp sạc (tình trạng “good”), giá bán lại dự kiến nằm trong khoảng **8,7 triệu – 10,6 triệu VND**, trung bình khoảng **9,8 triệu VND**. (Dựa trên catalog nội bộ và so sánh các tin đăng thị trường)."
+        },
+        {
+          "recorded_at": "2026-06-01T10:20:54.668740+00:00",
+          "source": "agent_final_answer",
+          "tier": null,
+          "estimated_min_vnd": null,
+          "estimated_max_vnd": null,
+          "suggested_vnd": 9500000,
+          "listings_avg_vnd": null,
+          "user_query": "iPhone 13 128GB, pin 88%, màn ok, vỏ đẹp, đủ hộp sạc — giá bán lại?",
+          "final_answer_excerpt": "Đối với iPhone 13 128GB, pin 88%, màn hình tốt, vỏ đẹp, còn đầy hộp sạc, bạn có thể bán lại khoảng **9‑10 triệu VND** (trung bình khoảng 9.5 triệu VND). Đây là mức giá tham khảo từ các tin đăng bán lại cùng tình trạng trên thị trường Việt Nam."
         }
       ],
       "last_market_summary": {
-        "updated_at": "2026-06-01T09:02:14.489934+00:00",
+        "updated_at": "2026-06-01T10:20:54.668740+00:00",
         "tier": null,
         "estimated_min_vnd": null,
         "estimated_max_vnd": null,
-        "suggested_vnd": 30990000,
+        "suggested_vnd": 9500000,
         "listings_avg_vnd": null,
-        "observation_count": 4
+        "observation_count": 6
       }
     },
     {

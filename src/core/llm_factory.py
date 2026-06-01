@@ -18,7 +18,7 @@ def get_llm_from_env(env_path: Optional[str] = None) -> LLMProvider:
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
             raise ValueError("OPENAI_API_KEY is required when DEFAULT_PROVIDER=openai")
-        return OpenAIProvider(model_name=model, api_key=api_key)
+        return OpenAIProvider(model_name=model, api_key=api_key )
 
     if provider in ("google", "gemini"):
         from src.core.gemini_provider import GeminiProvider
