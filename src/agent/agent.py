@@ -60,6 +60,26 @@ Thought: <suy luận ngắn>
 Action: tool_name(tham_số)
 (hệ thống sẽ trả Observation — bạn không tự viết Observation)
 
+QUY TẮC BẮT BUỘC:
+
+- Không được tạo Final Answer nếu vẫn còn Action trong cùng response.
+- Nếu đã tạo Action thì phải chờ Observation.
+- Chỉ được tạo Final Answer sau khi Observation của Action gần nhất đã xuất hiện.
+
+- Nếu matched=true:
+  normalize_product
+  → get_reference_price
+  → score_condition
+  → search_comparable_listings
+  → Final Answer
+
+- Không được đề cập:
+  + giá thị trường
+  + tin đăng tương tự
+  + giá trung bình thị trường
+
+  nếu chưa có Observation từ search_comparable_listings.
+
 Khi đủ dữ liệu:
 Thought: <tổng hợp>
 Final Answer: <câu trả lời tiếng Việt cho user>
@@ -111,6 +131,25 @@ Action: search_product_online("Samsung Z Flip 5 256GB", "pin 90%, đẹp")
                 final = parse_final_answer(content)
                 action = parse_action(content)
 
+                # Agent v2 guardrail
+                if final and action:
+                    logger.log_event(
+                        "GUARDRAIL_TRIGGERED",
+                        {
+                            "reason": "final_and_action_same_response",
+                            "step": steps,
+                            "action": action[0],
+                        },
+                    )
+
+                    conversation += (
+                        f"{content.strip()}\n"
+                        "Observation: Final Answer không hợp lệ khi vẫn còn Action chưa thực thi. "
+                        "Hãy thực hiện Action trước rồi mới tạo Final Answer.\n"
+                    )
+
+                    steps += 1
+                    continue
                 yield {
                     "type": "llm_done",
                     "step": steps,
@@ -122,13 +161,20 @@ Action: search_product_online("Samsung Z Flip 5 256GB", "pin 90%, đẹp")
                 if thought:
                     yield {"type": "thought", "step": steps, "text": thought}
 
+                usage = result.get("usage") or {}
+
                 step_log: Dict[str, Any] = {
                     "step": steps,
                     "thought": thought,
                     "has_action": action is not None,
                     "has_final": final is not None,
-                    "usage": result.get("usage"),
+                    "usage": usage,
                     "latency_ms": result.get("latency_ms"),
+
+                    # Agent v2 metrics
+                    "prompt_tokens": usage.get("prompt_tokens"),
+                    "completion_tokens": usage.get("completion_tokens"),
+                    "total_tokens": usage.get("total_tokens"),
                 }
                 if action:
                     step_log["action"] = {"tool": action[0], "args": action[1]}
@@ -136,6 +182,25 @@ Action: search_product_online("Samsung Z Flip 5 256GB", "pin 90%, đẹp")
                 self.history.append({"step": steps, "llm_output": content, **step_log})
 
                 if final:
+                    used_market_tool = any(
+                        h.get("action", {}).get("tool") == "search_comparable_listings"
+                        for h in self.history
+                    )
+
+                    if (
+                        ("giá thị trường" in final.lower()
+                        or "tin đăng" in final.lower()
+                        or "thị trường việt nam" in final.lower())
+                        and not used_market_tool
+                    ):
+                        logger.log_event(
+                            "TOOL_OMISSION_DETECTED",
+                            {
+                                "step": steps,
+                                "missing_tool": "search_comparable_listings",
+                            },
+                        )
+
                     yield {"type": "final_answer", "step": steps, "text": final}
                     catalog_update = self._maybe_update_catalog(user_input, final)
                     yield {"type": "catalog_update", "data": catalog_update}
